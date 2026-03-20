@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dr. {{ doctor.user.username }}{% endblock %}
+{% block page_title %}Dr. {{ doctor.user.username }}{% endblock %}
+{% block page_subtitle %}{{ doctor.specialization or 'Physician' }} · {{ doctor.department or '' }}{% endblock %}
+
+{% block header_actions %}
+{% if current_user.get_role_name() == 'Admin' %}
+<a href="{{ url_for('doctors.edit_doctor', did=doctor.id) }}"
+   class="flex items-center gap-2 px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 text-sm font-medium rounded-xl border border-amber-500/30 transition-all">
+  <i class="fa-solid fa-pen text-xs"></i> Edit
+</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+  <div class="space-y-4">
+    <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-6 text-center">
+      <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center text-3xl font-bold text-white mx-auto mb-4 shadow-xl shadow-violet-500/20">
+        {{ doctor.user.username[0].upper() }}
+      </div>
+      <h2 class="text-xl font-bold text-white">Dr. {{ doctor.user.username }}</h2>
+      <p class="text-violet-400 text-sm mt-1">{{ doctor.specialization }}</p>
+      <p class="text-slate-400 text-xs">{{ doctor.department }}</p>
+    </div>
+    <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+      <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Details</h3>
+      {% for label, val in [
+        ('License No.', doctor.license_no),
+        ('Phone', doctor.phone),
+        ('Email', doctor.user.email),
+        ('Fee', '$' ~ '%.0f'|format(doctor.consultation_fee)),
+        ('Available', doctor.available_days),
+      ] %}
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-500">{{ label }}</span>
+        <span class="text-white font-medium">{{ val or '—' }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="xl:col-span-2">
+    <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-700/50">
+        <h3 class="text-sm font-semibold text-white">Appointments</h3>
+        <span class="text-xs text-slate-400">{{ doctor.appointments|length }} total</span>
+      </div>
+      <div class="divide-y divide-slate-700/30">
+        {% for appt in doctor.appointments|sort(attribute='scheduled_at', reverse=True) %}
+        <div class="flex items-center gap-4 px-5 py-3 hover:bg-slate-700/20 transition-colors">
+          <div class="text-center w-12 flex-shrink-0">
+            <p class="text-lg font-bold text-white">{{ appt.scheduled_at.strftime('%d') }}</p>
+            <p class="text-xs text-slate-400">{{ appt.scheduled_at.strftime('%b') }}</p>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-white">{{ appt.patient.full_name }}</p>
+            <p class="text-xs text-slate-400">{{ appt.reason or '—' }}</p>
+          </div>
+          <span class="px-2 py-1 rounded-full text-xs font-medium
+            {% if appt.status == 'Scheduled' %}badge-scheduled
+            {% elif appt.status == 'Completed' %}badge-completed
+            {% elif appt.status == 'Cancelled' %}badge-cancelled
+            {% else %}badge-no-show{% endif %}">{{ appt.status }}</span>
+        </div>
+        {% else %}
+        <p class="px-5 py-10 text-sm text-slate-500 text-center">No appointments.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Doctors{% endblock %}
+{% block page_title %}Doctors{% endblock %}
+{% block page_subtitle %}{{ doctors|length }} doctor(s) on staff{% endblock %}
+
+{% block header_actions %}
+{% if current_user.get_role_name() == 'Admin' %}
+<a href="{{ url_for('doctors.new_doctor') }}"
+   class="flex items-center gap-2 px-4 py-2 bg-sky-500 hover:bg-sky-400 text-white text-sm font-medium rounded-xl transition-all shadow-lg shadow-sky-500/20">
+  <i class="fa-solid fa-plus text-xs"></i> Add Doctor
+</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Search -->
+<form method="GET" class="mb-4 flex gap-3">
+  <div class="relative flex-1 max-w-sm">
+    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+    <input name="q" value="{{ search }}" type="text" placeholder="Search by name or specialization..."
+      class="w-full pl-10 pr-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white
+             focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 placeholder:text-slate-500"/>
+  </div>
+  <button type="submit" class="px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-white text-sm rounded-xl transition-colors">Search</button>
+</form>
+
+<!-- Card Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+  {% for doc in doctors %}
+  <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 hover:border-sky-500/30 transition-all group">
+    <div class="flex items-start gap-4">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center text-xl font-bold text-white flex-shrink-0 shadow-lg shadow-violet-500/20">
+        {{ doc.user.username[0].upper() }}
+      </div>
+      <div class="flex-1 min-w-0">
+        <h3 class="font-semibold text-white truncate">Dr. {{ doc.user.username }}</h3>
+        <p class="text-sm text-violet-400 truncate">{{ doc.specialization or '—' }}</p>
+        <p class="text-xs text-slate-400 mt-0.5">{{ doc.department or '—' }}</p>
+      </div>
+    </div>
+    <div class="mt-4 grid grid-cols-2 gap-3 text-xs">
+      <div class="bg-slate-900/40 rounded-xl p-2.5">
+        <p class="text-slate-500">Consultation Fee</p>
+        <p class="text-white font-semibold">${{ '%.0f'|format(doc.consultation_fee) }}</p>
+      </div>
+      <div class="bg-slate-900/40 rounded-xl p-2.5">
+        <p class="text-slate-500">License No.</p>
+        <p class="text-white font-semibold truncate">{{ doc.license_no or '—' }}</p>
+      </div>
+      <div class="bg-slate-900/40 rounded-xl p-2.5 col-span-2">
+        <p class="text-slate-500">Available Days</p>
+        <p class="text-white font-medium">{{ doc.available_days or 'Not set' }}</p>
+      </div>
+    </div>
+    <div class="mt-4 flex items-center gap-2">
+      <a href="{{ url_for('doctors.profile', did=doc.id) }}"
+         class="flex-1 text-center py-2 bg-slate-700/50 hover:bg-sky-500/20 hover:text-sky-400 text-slate-300 text-xs font-medium rounded-lg transition-colors">
+        <i class="fa-solid fa-eye mr-1"></i>View
+      </a>
+      {% if current_user.get_role_name() == 'Admin' %}
+      <a href="{{ url_for('doctors.edit_doctor', did=doc.id) }}"
+         class="flex-1 text-center py-2 bg-slate-700/50 hover:bg-amber-500/20 hover:text-amber-400 text-slate-300 text-xs font-medium rounded-lg transition-colors">
+        <i class="fa-solid fa-pen mr-1"></i>Edit
+      </a>
+      <form method="POST" action="{{ url_for('doctors.delete_doctor', did=doc.id) }}"
+            onsubmit="return confirm('Remove Dr. {{ doc.user.username }}?')">
+        <button type="submit" class="py-2 px-3 bg-slate-700/50 hover:bg-red-500/20 hover:text-red-400 text-slate-300 text-xs font-medium rounded-lg transition-colors">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="col-span-3 text-center py-16 text-slate-500">
+    <i class="fa-solid fa-user-doctor text-4xl mb-3 block opacity-20"></i>
+    No doctors found.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% set is_edit = appointment is not none %}
+{% block title %}{{ 'Edit Appointment' if is_edit else 'Book Appointment' }}{% endblock %}
+{% block page_title %}{{ 'Edit Appointment' if is_edit else 'Book New Appointment' }}{% endblock %}
+
+{% block content %}
+<form method="POST"
+      action="{{ url_for('appointments.edit_appointment', aid=appointment.id) if is_edit else url_for('appointments.new_appointment') }}"
+      class="max-w-2xl space-y-5">
+
+  <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-6 space-y-4">
+    <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+      <i class="fa-solid fa-calendar-plus text-sky-400"></i> Appointment Details
+    </h3>
+
+    <div>
+      <label class="block text-xs font-medium text-slate-400 mb-1.5">Patient <span class="text-red-400">*</span></label>
+      <select name="patient_id" required
+        class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">
+        <option value="">Select a patient</option>
+        {% for p in patients %}
+        <option value="{{ p.id }}" {% if is_edit and appointment.patient_id == p.id %}selected{% endif %}>
+          {{ p.full_name }} ({{ p.patient_id }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-slate-400 mb-1.5">Doctor <span class="text-red-400">*</span></label>
+      <select name="doctor_id" required
+        class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">
+        <option value="">Select a doctor</option>
+        {% for doc in doctors %}
+        <option value="{{ doc.id }}" {% if is_edit and appointment.doctor_id == doc.id %}selected{% endif %}>
+          Dr. {{ doc.user.username }} — {{ doc.specialization or 'General' }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-slate-400 mb-1.5">Date & Time <span class="text-red-400">*</span></label>
+      <input name="scheduled_at" type="datetime-local" required
+        value="{{ appointment.scheduled_at.strftime('%Y-%m-%dT%H:%M') if is_edit else '' }}"
+        class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all"/>
+    </div>
+
+    {% if is_edit %}
+    <div>
+      <label class="block text-xs font-medium text-slate-400 mb-1.5">Status</label>
+      <select name="status"
+        class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">
+        {% for s in ['Scheduled', 'Completed', 'Cancelled', 'No-Show'] %}
+        <option value="{{ s }}" {% if appointment.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    <div>
+      <label class="block text-xs font-medium text-slate-400 mb-1.5">Reason for Visit</label>
+      <input name="reason" type="text"
+        value="{{ appointment.reason if is_edit else '' }}"
+        placeholder="e.g. Follow-up, Chest pain, Routine checkup"
+        class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all placeholder:text-slate-600"/>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-slate-400 mb-1.5">Additional Notes</label>
+      <textarea name="notes" rows="3"
+        placeholder="Any additional notes..."
+        class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all placeholder:text-slate-600 resize-none">{{ appointment.notes if is_edit else '' }}</textarea>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <button type="submit"
+      class="px-6 py-2.5 bg-sky-500 hover:bg-sky-400 text-white text-sm font-semibold rounded-xl transition-all shadow-lg shadow-sky-500/20">
+      <i class="fa-solid fa-calendar-check mr-2"></i>{{ 'Update Appointment' if is_edit else 'Book Appointment' }}
+    </button>
+    <a href="{{ url_for('appointments.list_appointments') }}"
+       class="px-6 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-300 text-sm font-medium rounded-xl transition-all">Cancel</a>
+  </div>
+</form>
+{% endblock %}

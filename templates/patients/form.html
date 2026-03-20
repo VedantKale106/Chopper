@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% set is_edit = patient is not none %}
+{% block title %}{{ 'Edit Patient' if is_edit else 'New Patient' }}{% endblock %}
+{% block page_title %}{{ 'Edit Patient' if is_edit else 'Register New Patient' }}{% endblock %}
+{% block page_subtitle %}{% if is_edit %}{{ patient.patient_id }} · {{ patient.full_name }}{% else %}Fill in patient demographics{% endif %}{% endblock %}
+
+{% block content %}
+<form method="POST" action="{{ url_for('patients.edit_patient', pid=patient.id) if is_edit else url_for('patients.new_patient') }}" class="max-w-4xl space-y-5">
+
+  <!-- Personal Info -->
+  <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-6">
+    <h3 class="text-sm font-semibold text-white mb-5 flex items-center gap-2">
+      <i class="fa-solid fa-user text-sky-400"></i> Personal Information
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% macro field(name, label, type='text', value='', placeholder='', required=false) %}
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1.5">{{ label }}{% if required %} <span class="text-red-400">*</span>{% endif %}</label>
+        <input name="{{ name }}" type="{{ type }}" value="{{ value }}" placeholder="{{ placeholder }}"
+          {% if required %}required{% endif %}
+          class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm
+                 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all placeholder:text-slate-600"/>
+      </div>
+      {% endmacro %}
+      {{ field('first_name', 'First Name', value=patient.first_name if is_edit else '', required=true) }}
+      {{ field('last_name', 'Last Name', value=patient.last_name if is_edit else '', required=true) }}
+      {{ field('dob', 'Date of Birth', type='date', value=patient.dob.isoformat() if is_edit and patient.dob else '') }}
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1.5">Gender</label>
+        <select name="gender" class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">
+          <option value="">Select gender</option>
+          {% for g in ['Male', 'Female', 'Other', 'Prefer not to say'] %}
+          <option value="{{ g }}" {% if is_edit and patient.gender == g %}selected{% endif %}>{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1.5">Blood Type</label>
+        <select name="blood_type" class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">
+          <option value="">Unknown</option>
+          {% for bt in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+          <option value="{{ bt }}" {% if is_edit and patient.blood_type == bt %}selected{% endif %}>{{ bt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Info -->
+  <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-6">
+    <h3 class="text-sm font-semibold text-white mb-5 flex items-center gap-2">
+      <i class="fa-solid fa-address-book text-sky-400"></i> Contact Details
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {{ field('phone', 'Phone Number', value=patient.phone if is_edit else '', placeholder='+1 555 000 0000') }}
+      {{ field('email', 'Email Address', type='email', value=patient.email if is_edit else '', placeholder='patient@email.com') }}
+      <div class="md:col-span-2">
+        <label class="block text-xs font-medium text-slate-400 mb-1.5">Address</label>
+        <textarea name="address" rows="2" placeholder="Street, City, State, ZIP"
+          class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm
+                 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all placeholder:text-slate-600 resize-none">{{ patient.address if is_edit else '' }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Medical + Emergency -->
+  <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-6">
+    <h3 class="text-sm font-semibold text-white mb-5 flex items-center gap-2">
+      <i class="fa-solid fa-notes-medical text-sky-400"></i> Medical & Emergency
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="md:col-span-2">
+        <label class="block text-xs font-medium text-slate-400 mb-1.5">Known Allergies</label>
+        <input name="allergies" type="text" value="{{ patient.allergies if is_edit else '' }}" placeholder="e.g. Penicillin, Aspirin"
+          class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm
+                 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all placeholder:text-slate-600"/>
+      </div>
+      {{ field('emergency_contact', 'Emergency Contact Name', value=patient.emergency_contact if is_edit else '') }}
+      {{ field('emergency_phone', 'Emergency Contact Phone', value=patient.emergency_phone if is_edit else '') }}
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="flex items-center gap-3">
+    <button type="submit"
+      class="px-6 py-2.5 bg-sky-500 hover:bg-sky-400 text-white text-sm font-semibold rounded-xl transition-all shadow-lg shadow-sky-500/20 active:scale-95">
+      <i class="fa-solid fa-{{ 'floppy-disk' if is_edit else 'user-plus' }} mr-2"></i>
+      {{ 'Save Changes' if is_edit else 'Register Patient' }}
+    </button>
+    <a href="{{ url_for('patients.profile', pid=patient.id) if is_edit else url_for('patients.list_patients') }}"
+       class="px-6 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-300 text-sm font-medium rounded-xl transition-all">
+      Cancel
+    </a>
+  </div>
+</form>
+{% endblock %}

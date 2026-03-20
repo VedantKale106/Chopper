@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% set is_edit = doctor is not none %}
+{% block title %}{{ 'Edit Doctor' if is_edit else 'Add Doctor' }}{% endblock %}
+{% block page_title %}{{ 'Edit Doctor Profile' if is_edit else 'Add New Doctor' }}{% endblock %}
+
+{% block content %}
+<form method="POST" action="{{ url_for('doctors.edit_doctor', did=doctor.id) if is_edit else url_for('doctors.new_doctor') }}" class="max-w-3xl space-y-5">
+
+  {% if not is_edit %}
+  <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-6">
+    <h3 class="text-sm font-semibold text-white mb-5 flex items-center gap-2">
+      <i class="fa-solid fa-key text-sky-400"></i> Account Credentials
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1.5">Username <span class="text-red-400">*</span></label>
+        <input name="username" type="text" required
+          class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all"/>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1.5">Email <span class="text-red-400">*</span></label>
+        <input name="email" type="email" required
+          class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all"/>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-xs font-medium text-slate-400 mb-1.5">Password <span class="text-red-400">*</span></label>
+        <input name="password" type="password" required
+          class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all"/>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-6">
+    <h3 class="text-sm font-semibold text-white mb-4">Account Info</h3>
+    <div><label class="block text-xs font-medium text-slate-400 mb-1.5">Email</label>
+      <input name="email" type="email" value="{{ doctor.user.email }}"
+        class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all"/>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-6">
+    <h3 class="text-sm font-semibold text-white mb-5 flex items-center gap-2">
+      <i class="fa-solid fa-stethoscope text-sky-400"></i> Professional Details
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% macro drfield(name, label, value='') %}
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1.5">{{ label }}</label>
+        <input name="{{ name }}" type="text" value="{{ value }}"
+          class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all"/>
+      </div>
+      {% endmacro %}
+      {{ drfield('specialization', 'Specialization', doctor.specialization if is_edit else '') }}
+      {{ drfield('license_no', 'License Number', doctor.license_no if is_edit else '') }}
+      {{ drfield('department', 'Department', doctor.department if is_edit else '') }}
+      {{ drfield('phone', 'Phone', doctor.phone if is_edit else '') }}
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1.5">Consultation Fee ($)</label>
+        <input name="consultation_fee" type="number" step="0.01" min="0"
+               value="{{ doctor.consultation_fee if is_edit else '0' }}"
+          class="w-full bg-slate-900/60 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all"/>
+      </div>
+      {{ drfield('available_days', 'Available Days (e.g. Mon,Tue,Wed)', doctor.available_days if is_edit else '') }}
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <button type="submit"
+      class="px-6 py-2.5 bg-sky-500 hover:bg-sky-400 text-white text-sm font-semibold rounded-xl transition-all shadow-lg shadow-sky-500/20">
+      <i class="fa-solid fa-floppy-disk mr-2"></i>{{ 'Save Changes' if is_edit else 'Add Doctor' }}
+    </button>
+    <a href="{{ url_for('doctors.list_doctors') }}"
+       class="px-6 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-300 text-sm font-medium rounded-xl transition-all">Cancel</a>
+  </div>
+</form>
+{% endblock %}
